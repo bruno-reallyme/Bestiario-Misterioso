@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Criaturas da Fantasia e do Horror — Bestiário Misterioso (Corrigido)</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Times New Roman', serif;
+      background: #1a1a1a;
+      color: #e0e0e0;
+    }
+    header {
+      background: linear-gradient(135deg, #4b0082, #8b0000);
+      padding: 3rem 1rem;
+      text-align: center;
+      color: #fff;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 3rem;
+      text-shadow: 2px 2px 4px #000;
+    }
+    header p {
+      margin-top: 0.5rem;
+      color: #d8bfd8;
+      font-style: italic;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    .menu {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      justify-content: center;
+      margin-bottom: 2rem;
+    }
+    .menu button {
+      background: #2f4f4f;
+      color: #f0f8ff;
+      border: 2px solid #a9a9a9;
+      padding: 1.2rem 2rem;
+      border-radius: 5px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .menu button:hover {
+      background: #5f9ea0;
+      transform: scale(1.05);
+      box-shadow: 0 0 15px #a9a9a9;
+    }
+
+    .section {
+      display: none;
+      background: #252525;
+      border: 1px solid #333;
+      border-radius: 10px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      animation: fadeIn 0.8s ease;
+    }
+    .section.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+      border-bottom: 2px solid #8b0000;
+      padding-bottom: 0.5rem;
+      color: #ffb6c1;
+      margin-top: 0;
+    }
+
+    h3 {
+      color: #d8bfd8;
+    }
+
+    ul {
+      list-style-type: none;
+      padding-left: 0;
+    }
+    ul li {
+      margin-bottom: 1rem;
+      background: #2e2e2e;
+      padding: 1rem;
+      border-radius: 8px;
+    }
+
+    .quiz-question {
+      margin-bottom: 1.5rem;
+    }
+    .quiz-question p {
+      font-weight: bold;
+    }
+    .quiz-question button {
+      background: #4682b4;
+      color: #fff;
+      border: none;
+      padding: 0.8rem 1.2rem;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-right: 0.5rem;
+      transition: background-color 0.2s;
+    }
+    .quiz-question button:hover {
+      background: #5f9ea0;
+    }
+    .quiz-result {
+      margin-top: 0.5rem;
+      padding: 0.8rem;
+      border-radius: 5px;
+      background: #3a3a3a;
+      display: none;
+    }
+
+    .creature-intro {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .creature-intro h2 {
+      border-bottom: none;
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+    
+    .sub-section {
+        display: none;
+    }
+    .sub-section.active {
+        display: block;
+    }
+    
+    .sub-menu {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        justify-content: center;
+        margin-bottom: 2rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      background: #111;
+      font-size: 0.9rem;
+      color: #aaa;
+    }
+    footer a {
+      color: #ff69b4;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Bestiário Misterioso</h1>
+    <p>Explore as lendas, histórias e a psicologia das criaturas da fantasia e do horror.</p>
+  </header>
+
+  <main>
+    <div class="menu" id="creature-menu">
+      <button onclick="selectCreature('vampire')">Vampiros</button>
+      <button onclick="selectCreature('werewolf')">Lobisomens</button>
+      <button onclick="selectCreature('ghost')">Fantasmas</button>
+      <button onclick="selectCreature('wizard')">Magos</button>
+      <button onclick="selectCreature('witch')">Bruxas</button>
+      <button onclick="selectCreature('dragon')">Dragões</button>
+      <button onclick="selectCreature('elf')">Elfos</button>
+      <button onclick="selectCreature('ogre')">Ogros</button>
+      <button onclick="selectCreature('griffin')">Grifos</button>
+      <button onclick="selectCreature('gnome')">Gnomos</button>
+      <button onclick="selectCreature('dwarf')">Anões</button>
+      <button onclick="selectCreature('troll')">Trolls</button>
+    </div>
+
+    <div id="content-area"></div>
+
+  </main>
+
+  <footer>
+    <p>Página educativa e de entretenimento. Este conteúdo é fictício e não substitui a realidade.</p>
+  </footer>
+
+  <!-- Áudio com preload e reprodução segura -->
+  <audio id="clickSound" src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg" preload="auto"></audio>
+  <audio id="creatureSound" preload="auto"></audio>
+
+  <script defer>
+    const contentArea = document.getElementById('content-area');
+    const creatureSound = document.getElementById('creatureSound');
+    const clickSound = document.getElementById('clickSound');
+
+    // Reproduz áudio com segurança (evita erros de Promise não tratada)
+    function safePlay(audio) {
+      try {
+        if (!audio) return;
+        audio.currentTime = 0; // permite cliques rápidos em sequência
+        const maybePromise = audio.play();
+        if (maybePromise && typeof maybePromise.catch === 'function') {
+          maybePromise.catch(() => {});
+        }
+      } catch (e) {
+        // Silencia qualquer erro de reprodução (ex.: autoplay policies)
+      }
+    }
+
+    const creatureData = {
+      vampire: {
+        color: '#8b0000',
+        title: 'Vampiros: Sede de Imortalidade',
+        sound: 'https://actions.google.com/sounds/v1/horror/evil_laugh.ogg',
+        history: {
+          origin: 'A lenda do vampiro, uma criatura que se alimenta da essência vital de seres vivos, remonta a antigas mitologias e folclores em diversas culturas. A figura moderna foi popularizada no século XIX, notadamente com a obra "Drácula", de Bram Stoker.',
+          description: 'Seres mortos-vivos com força e velocidade sobre-humanas, imortalidade e capacidade de se transformar. Seus pontos fracos incluem alho, água benta, luz solar, estacas no coração e convites para entrar em casas.',
+          legends: 'Lendas búlgaras e sérvias de vampiros, conhecidos como "vampir", eram considerados almas que não conseguiram encontrar paz, retornando para atormentar os vivos. A lenda do chupacabra, na América Latina, é uma variação moderna.'
+        },
+        psychology: {
+          vision: 'A figura do vampiro reflete a atração pelo perigo, o fascínio pela imortalidade e o medo do desconhecido. Psicologicamente, a sede de sangue pode ser vista como uma manifestação de narcisismo e um desejo insaciável de consumir a vida dos outros.',
+          emotion: 'O vampiro simboliza a dualidade entre o sedutor e o predador. Para o leitor, evoca uma mistura de erotismo, repulsa e melancolia pela sua existência eterna e solitária. Representa a busca incessante por algo que nunca pode ser totalmente satisfeito.'
+        },
+        culture: {
+          movies: [
+            { title: 'Drácula de Bram Stoker (1992)', synopsis: 'Um épico gótico que retrata a história do Conde Drácula.', review: 'Visualmente deslumbrante e fiel ao tom do livro.' },
+            { title: 'Entrevista com o Vampiro (1994)', synopsis: 'Louis, um vampiro, narra sua longa e trágica história de vida a um jornalista.', review: 'Uma exploração profunda e melancólica da imortalidade.' },
+            { title: 'Crepúsculo (2008)', synopsis: 'Uma adolescente se apaixona por um vampiro que vive em uma comunidade secreta.', review: 'Popularizou o subgênero de romance sobrenatural para uma nova geração.' }
+          ],
+          books: [
+            'Drácula — Bram Stoker',
+            'Entrevista com o Vampiro — Anne Rice',
+            'Carmilla — Sheridan Le Fanu'
+          ],
+          music: [
+            'Bela Lugosi\'s Dead — Bauhaus',
+            'Love Is a Vampire — Hozier',
+            'Vampires Will Never Hurt You — My Chemical Romance'
+          ]
+        },
+        quiz: [
+          { question: 'Qual é um dos pontos fracos mais conhecidos de um vampiro?', answers: ['Fogo', 'Luz solar', 'Água', 'Sal'], correct: 1, feedback: 'Correto! A luz solar é fatal para a maioria dos vampiros.' },
+          { question: 'Qual obra popularizou a figura moderna do vampiro?', answers: ['Frankenstein', 'Drácula', 'O Morro dos Ventos Uivantes'], correct: 1, feedback: 'Correto! O romance de Bram Stoker é a base do vampiro que conhecemos hoje.' },
+          { question: 'Onde surgiu o folclore do vampiro?', answers: ['Na China', 'Na África', 'Na Europa Oriental'], correct: 2, feedback: 'Correto! As lendas de mortos-vivos sedentos de sangue são mais fortes no folclore da Europa Oriental.' },
+          { question: 'O que o nome do vampiro "Nosferatu" significa?', answers: ['O não-vivo', 'O amaldiçoado', 'O que não se move'], correct: 0, feedback: 'Correto! O nome significa "o não-vivo" ou "o que não respira".' },
+          { question: 'Qual criatura folclórica da América Latina é uma variação do vampiro?', answers: ['El Coco', 'Chupacabra', 'La Llorona'], correct: 1, feedback: 'Correto! O chupacabra é uma lenda moderna de um ser que se alimenta de sangue.' }
+        ]
+      },
+      werewolf: {
+        color: '#4b0082',
+        title: 'Lobisomens: Maldição e Metamorfose',
+        sound: 'https://actions.google.com/sounds/v1/animal/wolf_howl.ogg',
+        history: {
+          origin: 'A lenda do lobisomem tem raízes profundas na mitologia e folclore europeu. A licantropia, a transformação de um humano em lobo, está presente em narrativas desde a Grécia Antiga, como a lenda de Licaon.',
+          description: 'Humanos que se transformam em lobos ou criaturas híbridas humanoides-lobo. A transformação é frequentemente desencadeada por uma lua cheia e é involuntária, causada por uma maldição, mordida ou herança sanguínea.',
+          legends: 'O folclore germânico e nórdico está repleto de "úlflings" ou "berserkers", guerreiros que se vestiam com peles de lobo ou urso para adquirir a ferocidade desses animais em batalha. O conto de "Chapeuzinho Vermelho" também carrega elementos da licantropia.'
+        },
+        psychology: {
+          vision: 'O lobisomem representa a dualidade entre a natureza humana e a animal. Simboliza a perda de controle, a fúria reprimida e a libertação dos instintos mais primitivos. A maldição pode ser vista como uma metáfora para doenças mentais ou vícios que consomem o indivíduo.',
+          emotion: 'Para quem a estuda, a figura do lobisomem evoca sentimentos de pena pela sua luta interna e terror pela sua natureza selvagem. A transformação dolorosa e a culpa pós-transformação geram um senso de tragédia, enquanto a força e liberdade do lobo atraem o lado sombrio do ser humano.'
+        },
+        culture: {
+          movies: [
+            { title: 'Um Lobisomem Americano em Londres (1981)', synopsis: 'Dois amigos mochileiros são atacados por uma criatura, e um deles sobrevive e se transforma.', review: 'Um clássico do horror com efeitos práticos revolucionários e humor negro.' },
+            { title: 'Dog Soldiers: O Terror Espreita (2002)', synopsis: 'Soldados britânicos em treinamento na Escócia são atacados por lobisomens.', review: 'Um filme de ação e terror brutal e divertido, focado em sobrevivência.' },
+            { title: 'Van Helsing (2004)', synopsis: 'O caçador de monstros Van Helsing é enviado para a Transilvânia para enfrentar Drácula e um lobisomem.', review: 'Um filme de aventura com a figura do lobisomem em foco.' }
+          ],
+          books: [
+            'O Lobisomem de Paris — Guy Endore',
+            'O Ciclo do Lobisomem — Stephen King',
+            'Lobisomem — George R. R. Martin'
+          ],
+          music: [
+            'Werewolves of London — Warren Zevon',
+            'Bark at the Moon — Ozzy Osbourne',
+            'Hungry Like the Wolf — Duran Duran'
+          ]
+        },
+        quiz: [
+          { question: 'Qual é a fraqueza clássica de um lobisomem?', answers: ['Prata', 'Fogo', 'Alho'], correct: 0, feedback: 'Correto! A bala de prata é o método mais conhecido para matar um lobisomem.' },
+          { question: 'Qual criatura mitológica é considerada um ancestral do lobisomem?', answers: ['A Medusa', 'O Minotauro', 'Licaon'], correct: 2, feedback: 'Correto! Licaon, na mitologia grega, foi o primeiro a ser transformado em lobo.' },
+          { question: 'Qual é o evento lunar que geralmente desencadeia a transformação?', answers: ['Lua Crescente', 'Lua Cheia', 'Lua Nova'], correct: 1, feedback: 'Correto! A lua cheia é o evento mais associado à transformação do lobisomem.' },
+          { question: 'A licantropia é a maldição de se transformar em que animal?', answers: ['Lobo', 'Urso', 'Morcego'], correct: 0, feedback: 'Correto! A licantropia é a capacidade de se transformar em lobo.' },
+          { question: 'Qual o nome do famoso filme de terror americano sobre um lobisomem que se passa em Londres?', answers: ['O Lobisomem de Londres', 'Um Lobisomem Americano em Londres', 'Lobisomem'], correct: 1, feedback: 'Correto! O filme "Um Lobisomem Americano em Londres" é um clássico do gênero.' }
+        ]
+      },
+      ghost: {
+        color: '#808080',
+        title: 'Fantasmas: Ecos do Passado',
+        sound: 'https://actions.google.com/sounds/v1/horror/long_scream.ogg',
+        history: {
+          origin: 'A crença em fantasmas, espíritos de pessoas falecidas que permanecem no mundo dos vivos, é uma das mais antigas e universais. Registros de aparições e exorcismos existem desde a antiguidade em diversas culturas, da Babilônia à Roma.',
+          description: 'A forma e o comportamento dos fantasmas variam, mas geralmente são descritos como aparições translúcidas, espectros ou entidades invisíveis. Eles podem estar ligados a um local, a uma pessoa ou a um evento traumático, incapazes de encontrar a paz.',
+          legends: 'O folclore japonês tem os "Yurei", espíritos que retornam por causa de uma morte violenta ou trágica. Na cultura celta, a "Banshee" é um espírito feminino que anuncia a morte. As lendas de "casas assombradas" são a manifestação mais comum.'
+        },
+        psychology: {
+          vision: 'A figura do fantasma representa o nosso medo do que não podemos entender e a incerteza sobre a vida após a morte. Psicologicamente, a assombração pode ser interpretada como a manifestação do luto, da culpa ou de traumas não resolvidos. A crença em fantasmas oferece uma forma de lidar com a perda.',
+          emotion: 'A presença de um fantasma evoca uma mistura de melancolia e pavor. A tristeza de um espírito preso e a ameaça de um ser invisível criam uma atmosfera de tensão e mistério. O fantasma é um lembrete de que o passado nunca está realmente morto.'
+        },
+        culture: {
+          movies: [
+            { title: 'O Sexto Sentido (1999)', synopsis: 'Um psicólogo infantil tenta ajudar um menino que afirma ver pessoas mortas.', review: 'Um suspense psicológico aclamado com um dos finais mais icônicos do cinema.' },
+            { title: 'Os Outros (2001)', synopsis: 'Uma mãe e seus dois filhos fotossensíveis vivem em uma casa escura e acreditam que ela está assombrada.', review: 'Um filme gótico de terror com uma atmosfera densa e reviravoltas surpreendentes.' },
+            { title: 'Invocação do Mal (2013)', synopsis: 'Baseado nos casos de Ed e Lorraine Warren, o filme mostra a investigação de uma casa de fazenda assombrada.', review: 'Um dos filmes de terror mais assustadores e bem-sucedidos dos últimos tempos.' }
+          ],
+          books: [
+            'A Assombração da Casa da Colina — Shirley Jackson',
+            'O Fantasma de Canterville — Oscar Wilde',
+            'A Volta do Parafuso — Henry James'
+          ],
+          music: [
+            'Ghostbusters — Ray Parker Jr.',
+            'Ghost Town — The Specials',
+            'Spooky — Dusty Springfield'
+          ]
+        },
+        quiz: [
+          { question: 'Qual é o nome dos espíritos vingativos no folclore japonês?', answers: ['Oni', 'Kappa', 'Yurei'], correct: 2, feedback: 'Correto! Os "Yurei" são fantasmas vingativos no folclore japonês.' },
+          { question: 'Em que tipo de local os fantasmas são mais frequentemente associados?', answers: ['Florestas', 'Cemitérios', 'Casas assombradas'], correct: 2, feedback: 'Correto! As casas assombradas são o cenário clássico para histórias de fantasmas.' },
+          { question: 'Qual o nome do famoso filme sobre um psicólogo que ajuda um menino que vê fantasmas?', answers: ['O Exorcista', 'O Sexto Sentido', 'Poltergeist'], correct: 1, feedback: 'Correto! "O Sexto Sentido" é um filme icônico sobre o tema.' },
+          { question: 'O que a Banshee, do folclore celta, anuncia?', answers: ['Um casamento', 'Uma nova vida', 'A morte'], correct: 2, feedback: 'Correto! A Banshee é um espírito que anuncia a morte de um membro da família.' },
+          { question: 'A crença em fantasmas está ligada ao que em termos psicológicos?', answers: ['A crença na vida após a morte', 'O medo de escuro', 'A manifestação de luto'], correct: 2, feedback: 'Correto! A crença pode ser uma forma de lidar com a perda e o luto.' }
+        ]
+      },
+      wizard: {
+        color: '#4682b4',
+        title: 'Magos: Mestres da Magia',
+        sound: 'https://actions.google.com/sounds/v1/fantasy/magic_spell_2.ogg',
+        history: {
+          origin: 'A figura do mago, um indivíduo com poderes sobrenaturais, é encontrada em quase todas as mitologias e lendas. Desde o xamanismo primitivo até as narrativas de Merlin na Idade Média, esses personagens representam a busca pelo conhecimento e controle sobre o mundo.',
+          description: 'São praticantes de magia e feitiçaria, usando encantamentos, rituais e artefatos para manipular a realidade. Podem ser benévolos, como guias e protetores, ou malévolos, como vilões que buscam poder absoluto.',
+          legends: 'O mito de Merlin, o sábio conselheiro do Rei Arthur, é um dos mais famosos. Na mitologia nórdica, o deus Odin também é associado à magia rúnica. A figura do "bruxo do pântano" ou "eremita" é comum em folclores por todo o mundo.'
+        },
+        psychology: {
+          vision: 'O mago representa o poder do intelecto e do conhecimento. A magia pode ser uma metáfora para a ciência, a tecnologia ou a capacidade de inovar e criar. O mago simboliza a nossa aspiração de transcender as limitações físicas e a ordem natural das coisas.',
+          emotion: 'O fascínio pelo mago evoca admiração e reverência. A ideia de poder e mistério que o cerca pode ser reconfortante, mas também assustadora, dependendo de como a magia é utilizada. A luta do mago para dominar a magia reflete a jornada humana para dominar a si mesmo.'
+        },
+        culture: {
+          movies: [
+            { title: 'O Senhor dos Anéis (Trilogia)', synopsis: 'Um mago poderoso, Gandalf, guia um grupo para destruir um anel mágico.', review: 'Um dos maiores épicos de fantasia, com a figura do mago como um pilar central.' },
+            { title: 'Harry Potter (Série)', synopsis: 'Um jovem bruxo descobre seus poderes e luta contra as forças das trevas.', review: 'Uma saga que definiu o gênero de magia moderna para milhões de pessoas.' },
+            { title: 'Doutor Estranho (2016)', synopsis: 'Um cirurgião se torna o Mago Supremo para proteger a Terra de ameaças místicas.', review: 'Mostra a magia de uma perspectiva científica e visualmente espetacular.' }
+          ],
+          books: [
+            'O Senhor dos Anéis — J.R.R. Tolkien',
+            'Harry Potter e a Pedra Filosofal — J.K. Rowling',
+            'O Mago de Terramar — Ursula K. Le Guin'
+          ],
+          music: [
+            'The Sorcerer\'s Apprentice — Paul Dukas',
+            'Wizards in Winter — Trans-Siberian Orchestra',
+            'A Kind of Magic — Queen'
+          ]
+        },
+        quiz: [
+          { question: 'Qual é o nome do famoso mago conselheiro do Rei Arthur?', answers: ['Gandalf', 'Merlin', 'Saruman'], correct: 1, feedback: 'Correto! Merlin é um dos magos mais famosos das lendas britânicas.' },
+          { question: 'Qual dos seguintes livros é um clássico sobre magia e bruxaria?', answers: ['O Hobbit', 'O Mago de Terramar', 'As Crônicas de Nárnia'], correct: 1, feedback: 'Correto! "O Mago de Terramar" é um clássico do gênero de fantasia.' },
+          { question: 'A magia pode ser vista como uma metáfora para o quê?', answers: ['O caos', 'A tecnologia e a ciência', 'A destruição'], correct: 1, feedback: 'Correto! A magia em muitas histórias simboliza o poder do intelecto e da ciência.' },
+          { question: 'Qual o nome do famoso bruxo protagonista da saga de J.K. Rowling?', answers: ['Harry Potter', 'Ron Weasley', 'Draco Malfoy'], correct: 0, feedback: 'Correto! Harry Potter é o protagonista da saga.' },
+          { question: 'Em qual mitologia o deus Odin é associado à magia?', answers: ['Grega', 'Nórdica', 'Egípcia'], correct: 1, feedback: 'Correto! Odin é um deus nórdico associado à magia e ao conhecimento.' }
+        ]
+      },
+      witch: {
+        color: '#2e8b57',
+        title: 'Bruxas: Sabedoria e Poder Feminino',
+        sound: 'https://actions.google.com/sounds/v1/fantasy/spell.ogg',
+        history: {
+          origin: 'A figura da bruxa está ligada a lendas e folclores que datam de séculos, frequentemente associada a rituais pagãos, conhecimento de ervas e a uma conexão profunda com a natureza. A perseguição às bruxas na Idade Média marcou a visão negativa sobre a figura.',
+          description: 'Mulheres com poderes sobrenaturais, capazes de lançar feitiços, curar e se comunicar com o mundo espiritual. A imagem pode variar de curandeiras sábias a velhas malévolas que praticam magia negra.',
+          legends: 'O folclore celta tem a "Cailleach", uma velha divindade da natureza. As bruxas de Salem, nos EUA, são um dos exemplos mais famosos de histeria em massa. A lenda de "João e Maria" também traz uma bruxa como antagonista.'
+        },
+        psychology: {
+          vision: 'A bruxa simboliza a sabedoria e o poder feminino, muitas vezes vistos como ameaçadores e subversivos em sociedades patriarcais. Psicologicamente, a bruxa representa o lado sombrio do feminino, a figura da "mulher selvagem" que não pode ser controlada.',
+          emotion: 'A bruxa evoca uma complexa gama de emoções, de medo e repulsa a respeito e fascínio. A sua figura nos faz questionar os limites da moralidade e a natureza do poder, além de representar a luta contra a opressão e a busca pela autonomia.'
+        },
+        culture: {
+          movies: [
+            { title: 'Abracadabra (1993)', synopsis: 'Três bruxas de Salem são ressuscitadas e tentam roubar a juventude das crianças.', review: 'Um clássico do Halloween com bruxas caricatas e divertidas.' },
+            { title: 'A Bruxa (2015)', synopsis: 'Uma família de puritanos é atormentada por forças do mal e bruxaria.', review: 'Um terror psicológico e folclórico que explora a histeria e o medo religioso.' },
+            { title: 'As Bruxas de Eastwick (1987)', synopsis: 'Três mulheres em uma pequena cidade atraem um homem misterioso com poderes diabólicos.', review: 'Uma comédia de terror que aborda o poder feminino e a magia.' }
+          ],
+          books: [
+            'A Bruxa de Portobello — Paulo Coelho',
+            'O Malleus Maleficarum (martelo das bruxas)',
+            'As Bruxas de Salem — Arthur Miller'
+          ],
+          music: [
+            'Season of the Witch — Donovan',
+            'Witchy Woman — Eagles',
+            'Black Magic Woman — Fleetwood Mac'
+          ]
+        },
+        quiz: [
+          { question: 'Em que cidade americana ocorreu um famoso caso de histeria em massa contra bruxas?', answers: ['Salem', 'Nova Orleans', 'Boston'], correct: 0, feedback: 'Correto! Os Julgamentos das Bruxas de Salém são um dos eventos mais famosos.' },
+          { question: 'Qual é um símbolo frequentemente associado à bruxaria?', answers: ['Uma espada', 'Um caldeirão', 'Um escudo'], correct: 1, feedback: 'Correto! O caldeirão é um símbolo clássico da bruxaria, usado para poções e rituais.' },
+          { question: 'Qual das seguintes figuras mitológicas é uma divindade velha e bruxa no folclore celta?', answers: ['A Sereia', 'A Cailleach', 'A Medusa'], correct: 1, feedback: 'Correto! A Cailleach é uma divindade celta associada a bruxaria e natureza.' },
+          { question: 'Qual filme de comédia de terror apresenta três bruxas ressuscitadas em Salem?', answers: ['A Bruxa', 'Abracadabra', 'As Bruxas de Eastwick'], correct: 1, feedback: 'Correto! "Abracadabra" é um clássico de Halloween com três bruxas.' },
+          { question: 'Qual livro famoso é um manual de caça às bruxas?', answers: ['Harry Potter', 'O Malleus Maleficarum', 'O Senhor dos Anéis'], correct: 1, feedback: 'Correto! "O Malleus Maleficarum" foi um manual de caça às bruxas da Idade Média.' }
+        ]
+      },
+      dragon: {
+        color: '#ff4500',
+        title: 'Dragões: Mitologia e Poder',
+        sound: 'https://actions.google.com/sounds/v1/fantasy/dragon_roar.ogg',
+        history: {
+          origin: 'Os dragões são criaturas mitológicas com raízes na cultura de todo o mundo. A sua imagem varia de feras malévolas na Europa a divindades benevolentes na Ásia, simbolizando poder e sabedoria.',
+          description: 'Grandes répteis alados, muitas vezes com a capacidade de cuspir fogo ou veneno. Na Europa, são frequentemente vistos como vilões que guardam tesouros. Na Ásia, são seres celestiais associados a água e tempestades.',
+          legends: 'O dragão de São Jorge é uma lenda europeia de um cavaleiro que mata um dragão para salvar uma princesa. Na China, o dragão é um símbolo de sorte, força e poder imperial. O dragão-sereia, na mitologia nórdica, é uma criatura aquática.'
+        },
+        psychology: {
+          vision: 'O dragão simboliza a força indomável da natureza e o poder primitivo. A batalha contra o dragão é uma metáfora para superar desafios monumentais e vencer o medo interior. Na psicologia moderna, pode representar o lado sombrio da psique humana.',
+          emotion: 'O dragão evoca uma mistura de admiração, medo e respeito. A sua majestade e o seu poder nos fazem sentir pequenos, enquanto a sua natureza destrutiva gera terror. A figura benevolente dos dragões orientais traz uma sensação de proteção e sorte.'
+        },
+        culture: {
+          movies: [
+            { title: 'O Dragão Banguela (Série)', synopsis: 'Um jovem viking se torna amigo de um dragão e os dois se unem para proteger a sua vila.', review: 'Uma animação com a figura do dragão como um ser amigável e protetor.' },
+            { title: 'O Dragão da Maldade contra o Santo Guerreiro (1981)', synopsis: 'Um herói tem que lutar contra um dragão que devora moças em uma vila.', review: 'Um filme brasileiro que aborda a figura do dragão em uma história clássica de heroísmo.' },
+            { title: 'A Casa do Dragão (Série)', synopsis: 'A série retrata a história da família Targaryen e seus dragões.', review: 'Uma série épica de fantasia com dragões como seres de poder e guerra.' }
+          ],
+          books: [
+            'O Hobbit — J.R.R. Tolkien',
+            'O Dragão da Maldade contra o Santo Guerreiro — Glauber Rocha',
+            'As Crônicas de Nárnia: O Leão, a Feiticeira e o Guarda-Roupa — C.S. Lewis'
+          ],
+          music: [
+            'Dragonforce — Through the Fire and Flames',
+            'Smaug — The Hobbit: The Desolation of Smaug',
+            'Dragon — The Beatles'
+          ]
+        },
+        quiz: [
+          { question: 'Em que cultura o dragão é um símbolo de sorte e poder?', answers: ['Europeia', 'Asiática', 'Africana'], correct: 1, feedback: 'Correto! Na cultura asiática, o dragão é um símbolo de poder e sorte.' },
+          { question: 'Qual é a fraqueza clássica do dragão europeu?', answers: ['Água', 'Luz solar', 'A espada de um cavaleiro'], correct: 2, feedback: 'Correto! A espada de um cavaleiro é o método clássico de derrotar um dragão.' },
+          { question: 'Qual filme famoso de animação tem um dragão amigável como protagonista?', answers: ['O Dragão Banguela', 'O Dragão da Maldade contra o Santo Guerreiro', 'Harry Potter'], correct: 0, feedback: 'Correto! "O Dragão Banguela" é um filme famoso sobre dragões.' },
+          { question: 'O que o dragão representa psicologicamente?', answers: ['A força indomável da natureza', 'O medo da morte', 'A alegria'], correct: 0, feedback: 'Correto! O dragão representa a força e o poder da natureza.' },
+          { question: 'Qual autor famoso escreveu sobre um dragão chamado Smaug?', answers: ['J.R.R. Tolkien', 'J.K. Rowling', 'Stephen King'], correct: 0, feedback: 'Correto! Smaug é o dragão do livro "O Hobbit" de J.R.R. Tolkien.' }
+        ]
+      },
+      elf: {
+        color: '#228B22',
+        title: 'Elfos: Guardiões da Natureza e da Magia',
+        sound: 'https://actions.google.com/sounds/v1/fantasy/bell_chime_high.ogg',
+        history: {
+          origin: 'A figura do elfo tem raízes profundas na mitologia germânica e nórdica. Eles eram vistos como seres de grande beleza e poderes mágicos, associados à natureza, à fertilidade e à luz. A imagem moderna foi popularizada por J.R.R. Tolkien.',
+          description: 'Seres esguios, imortais ou de vida muito longa, com orelhas pontudas, grande sabedoria, habilidades em arquearia e artesanato, e uma conexão profunda com a floresta e a magia. Eles são frequentemente retratados como graciosos e elegantes.',
+          legends: 'No folclore nórdico, existem os "álfar", divididos em "Ljósálfar" (elfos da luz) e "Svartálfar" (elfos escuros). As lendas de fadas e duendes na Irlanda também têm origem nas crenças sobre elfos. Na literatura moderna, os elfos de Tolkien são o arquétipo mais conhecido.'
+        },
+        psychology: {
+          vision: 'O elfo simboliza a harmonia com a natureza, a pureza e a busca pela perfeição. Eles representam a aspiração humana por uma existência mais nobre e a dualidade entre a mortalidade e a imortalidade. Sua figura evoca a beleza e a sabedoria que se perdem com a modernização.',
+          emotion: 'A presença de um elfo evoca admiração, reverência e um senso de nostalgia. Eles são frequentemente retratados como seres melancólicos, por sua existência eterna e pela tristeza de verem o mundo mudar. Para o leitor, eles representam uma fuga para um mundo mais puro e mágico.'
+        },
+        culture: {
+          movies: [
+            { title: 'O Senhor dos Anéis (Trilogia)', synopsis: 'A trilogia de Peter Jackson retrata os elfos, notadamente Legolas, Elrond e Galadriel.', review: 'A representação de Tolkien de elfos é a mais influente no cinema moderno.' },
+            { title: 'The Witcher (Série)', synopsis: 'A série de fantasia mostra os elfos como uma raça antiga e oprimida, com a personagem Yennefer de Vengerberg sendo parte elfa.', review: 'Oferece uma visão mais sombria e política dos elfos.' },
+            { title: 'O Hobbit: A Desolação de Smaug (2013)', synopsis: 'O filme introduz Legolas e o Rei Thranduil em uma trama que se passa antes de A Sociedade do Anel.', review: 'Mostra o reino da floresta e os elfos de uma perspectiva diferente.' }
+          ],
+          books: [
+            'O Senhor dos Anéis — J.R.R. Tolkien',
+            'O Ciclo de Terramar — Ursula K. Le Guin',
+            'Harry Potter (Os elfos domésticos)'
+          ],
+          music: [
+            'May It Be — Enya (O Senhor dos Anéis)',
+            'Gothmog\'s End — Howard Shore',
+            'Lúthien\'s Song — Tolkien Ensemble'
+          ]
+        },
+        quiz: [
+          { question: 'Em qual mitologia os "álfar" são divididos em "elfos da luz" e "elfos escuros"?', answers: ['Grega', 'Celta', 'Nórdica'], correct: 2, feedback: 'Correto! A mitologia nórdica apresenta essa divisão.' },
+          { question: 'Qual autor popularizou a figura moderna do elfo na literatura de fantasia?', answers: ['C.S. Lewis', 'J.K. Rowling', 'J.R.R. Tolkien'], correct: 2, feedback: 'Correto! J.R.R. Tolkien é o principal influenciador da imagem moderna dos elfos.' },
+          { question: 'Qual é uma característica comum dos elfos na maioria das histórias?', answers: ['Viver em montanhas', 'Orelhas pontudas', 'Viver em cavernas'], correct: 1, feedback: 'Correto! Orelhas pontudas são um traço físico distintivo dos elfos.' },
+          { question: 'Onde os elfos de Tolkien viviam?', answers: ['Na floresta da Floresta Negra', 'Na cidade de Rivendell', 'Na floresta de Sherwood'], correct: 1, feedback: 'Correto! Rivendell é uma das mais famosas cidades élficas na Terra Média.' },
+          { question: 'Os elfos simbolizam a busca pela...', answers: ['Riqueza', 'Conhecimento', 'Perfeição'], correct: 2, feedback: 'Correto! Os elfos representam a busca pela perfeição e a harmonia.' }
+        ]
+      },
+      ogre: {
+        color: '#6B8E23',
+        title: 'Ogros: Gigantes Brutos e Canibais',
+        sound: 'https://actions.google.com/sounds/v1/foley/thump_on_hard_surface.ogg',
+        history: {
+          origin: 'A figura do ogro tem origem no folclore francês e italiano. A palavra "ogre" foi popularizada pelo autor francês Charles Perrault em "Contos de Mamãe Gansa" com o conto "O Pequeno Polegar".',
+          description: 'São grandes humanoides, geralmente grotescos e feios, com grande força física e pouca inteligência. São notórios por sua brutalidade, apetite insaciável e por comer humanos, especialmente crianças.',
+          legends: 'O ogro em "O Pequeno Polegar" é um vilão que se alimenta de crianças. Em contos como "O Gato de Botas", o ogro é um mestre da metamorfose. A figura do ogro é um arquétipo do gigante maligno em muitas culturas.'
+        },
+        psychology: {
+          vision: 'O ogro simboliza a selvageria não civilizada, a força bruta e os medos primários do desconhecido na floresta. Psicologicamente, a sua fome insaciável e canibalismo representam a ganância, o excesso e a falta de controle moral, servindo como uma advertência em contos de fadas.',
+          emotion: 'A figura do ogro evoca medo e repulsa. Sua brutalidade e sua fome voraz geram uma sensação de pânico. A modernidade, com personagens como o Shrek, introduziu uma nova visão, despertando empatia e humor, mostrando que nem tudo que é feio é mau.'
+        },
+        culture: {
+          movies: [
+            { title: 'Shrek (Série)', synopsis: 'Um ogro solitário e mal-humorado vive em um pântano e tem sua vida virada de cabeça para baixo por personagens de contos de fadas.', review: 'Transformou o ogro de vilão em um herói carismático e querido.' },
+            { title: 'O Gato de Botas (1991)', synopsis: 'Adaptação do conto de fadas onde o vilão é um ogro que pode se transformar.', review: 'Retrata o ogro de forma clássica, como uma criatura perigosa e poderosa.' },
+            { title: 'O Labirinto do Fauno (2006)', synopsis: 'Um filme de fantasia sombria onde a protagonista encontra criaturas assustadoras, incluindo um monstro parecido com um ogro.', review: 'Um filme que usa a figura grotesca para criar uma atmosfera de terror psicológico.' }
+          ],
+          books: [
+            'Contos de Mamãe Gansa — Charles Perrault',
+            'O Pequeno Polegar — Charles Perrault',
+            'Shrek! — William Steig'
+          ],
+          music: [
+            'All Star — Smash Mouth (Tema de Shrek)',
+            'I\'m a Believer — The Monkees (Tema de Shrek)',
+            'Ogre Battle — Queen'
+          ]
+        },
+        quiz: [
+          { question: 'Em que folclore a palavra "ogre" se originou?', answers: ['Inglês', 'Francês', 'Alemão'], correct: 1, feedback: 'Correto! A palavra "ogre" é de origem francesa.' },
+          { question: 'Qual é o principal traço de personalidade de um ogro clássico?', answers: ['Inteligência', 'Brutalidade', 'Maldade'], correct: 1, feedback: 'Correto! Ogros são conhecidos por sua brutalidade e pouca inteligência.' },
+          { question: 'Qual filme popularizou um ogro como um personagem principal e herói?', answers: ['O Gato de Botas', 'Shrek', 'O Labirinto do Fauno'], correct: 1, feedback: 'Correto! Shrek subverteu a imagem do ogro como vilão.' },
+          { question: 'A fome insaciável do ogro é uma metáfora para qual pecado capital?', answers: ['Avareza', 'Inveja', 'Gula'], correct: 2, feedback: 'Correto! A gula é o pecado mais associado ao ogro.' },
+          { question: 'Qual autor popularizou a figura do ogro em contos de fadas?', answers: ['Hans Christian Andersen', 'Charles Perrault', 'Irmãos Grimm'], correct: 1, feedback: 'Correto! Charles Perrault foi o primeiro a usar a palavra "ogre" em seus contos.' }
+        ]
+      },
+      griffin: {
+        color: '#DAA520',
+        title: 'Grifos: Senhores do Céu e da Terra',
+        sound: 'https://actions.google.com/sounds/v1/fantasy/griffin_roar.ogg',
+        history: {
+          origin: 'O grifo é uma criatura lendária com origens na antiguidade. Aparece em mitologias do Oriente Médio, Grécia e Ásia Central, onde era visto como um guardião de tesouros e um símbolo de poder imperial e divino.',
+          description: 'Um ser híbrido com a cabeça e as asas de uma águia e o corpo e as patas traseiras de um leão. Ele combina a força do rei dos animais com a majestade do rei das aves, simbolizando a união dos céus e da terra.',
+          legends: 'Na mitologia grega, os grifos eram guardiões do ouro na região das montanhas de Scythia. O grifo também é um símbolo recorrente na heráldica, representando coragem e vigilância. Na literatura moderna, eles são frequentemente retratados como montarias de heróis ou guardiões de locais sagrados.'
+        },
+        psychology: {
+          vision: 'O grifo representa a dualidade e o equilíbrio entre a força terrestre (leão) e a liberdade celestial (águia). Psicologicamente, ele simboliza a integração de instintos e sabedoria, a capacidade de dominar tanto o mundo material quanto o espiritual. A sua figura evoca uma sensação de majestade e de poder inabalável.',
+          emotion: 'A presença de um grifo evoca admiração e reverência. O seu poder e a sua vigilância geram uma sensação de segurança para aqueles que são protegidos por ele, mas um terror esmagador para os intrusos. O grifo é um lembrete de que o verdadeiro poder reside na combinação de diferentes qualidades.'
+        },
+        culture: {
+          movies: [
+            { title: 'As Crônicas de Nárnia: O Leão, a Feiticeira e o Guarda-Roupa (2005)', synopsis: 'O exército de Aslan inclui grifos voadores.', review: 'Mostra o grifo como um ser de guerra e lealdade.' },
+            { title: 'Percy Jackson e o Ladrão de Raios (2010)', synopsis: 'O grifo aparece como uma criatura mitológica em um ambiente moderno.', review: 'Uma nova visão do grifo em um cenário contemporâneo.' },
+            { title: 'Harry Potter e o Prisioneiro de Azkaban (2004)', synopsis: 'A criatura Bicuço, um hipogrifo, é um híbrido de cavalo e grifo.', review: 'Introduz um tipo de grifo na saga, mostrando sua lealdade e nobreza.' }
+          ],
+          books: [
+            'As Crônicas de Nárnia — C.S. Lewis',
+            'O Voo do Grifo — Robert Jordan',
+            'Percy Jackson e os Olimpianos — Rick Riordan'
+          ],
+          music: [
+            'Battle of the Griffins — James Horner',
+            'The Griffin\'s Flight — John Williams',
+            'Flight of the Griffin — Two Steps From Hell'
+          ]
+        },
+        quiz: [
+          { question: 'O grifo é uma mistura de qual animal com uma águia?', answers: ['Cavalo', 'Urso', 'Leão'], correct: 2, feedback: 'Correto! O grifo é uma criatura com corpo de leão e cabeça de águia.' },
+          { question: 'Em que parte do mundo o grifo era famoso por guardar tesouros?', answers: ['Europa Ocidental', 'América do Sul', 'Ásia Central'], correct: 2, feedback: 'Correto! Na antiguidade, grifos guardavam o ouro na Ásia Central.' },
+          { question: 'O que o grifo simboliza, unindo o céu e a terra?', answers: ['Força e rapidez', 'Sabedoria e força', 'Lealdade e amizade'], correct: 1, feedback: 'Correto! A combinação de águia (sabedoria) e leão (força) é um símbolo central do grifo.' },
+          { question: 'Qual criatura similar a um grifo aparece no filme "Harry Potter"?', answers: ['Um hipogrifo', 'Um basilisco', 'Uma quimera'], correct: 0, feedback: 'Correto! O Bicuço é um hipogrifo, um híbrido de grifo e cavalo.' },
+          { question: 'Em qual série de livros os grifos fazem parte do exército de Aslan?', answers: ['Percy Jackson', 'As Crônicas de Nárnia', 'O Senhor dos Anéis'], correct: 1, feedback: 'Correto! Grifos são criaturas aliadas em As Crônicas de Nárnia.' }
+        ]
+      },
+      gnome: {
+        color: '#696969',
+        title: 'Gnomos: Pequenos Guardiões da Terra',
+        sound: 'https://actions.google.com/sounds/v1/foley/small_bag_drop.ogg',
+        history: {
+          origin: 'A palavra "gnomo" foi cunhada pelo alquimista Paracelsus no século XVI para descrever pequenos seres elementais da terra. No folclore, eles são frequentemente confundidos com duendes e anões, mas têm uma identidade própria como guardiões da terra e de seus tesouros.',
+          description: 'Pequenos humanoides, geralmente com longas barbas, que vivem sob a terra ou em jardins. São considerados os protetores dos minerais, pedras preciosas e raízes de árvores. São reclusos, sábios e conhecedores dos segredos da natureza.',
+          legends: 'Gnomos são populares no folclore europeu, especialmente na Alemanha e Suíça. Eles são frequentemente retratados como velhos com barbas brancas e gorros pontudos, guardiões de jardins. Na literatura, eles são menos comuns que os anões, mas sua figura tem apelo por sua conexão com a natureza.'
+        },
+        psychology: {
+          vision: 'O gnomo simboliza a conexão com o chão, com o que é enraizado e com os segredos escondidos. Representa a sabedoria da natureza e a importância de cuidar do meio ambiente. A sua figura nos lembra que a grandeza pode vir em pequena escala e que a humildade é uma virtude.',
+          emotion: 'A figura do gnomo evoca um senso de admiração e carinho, por sua natureza sábia e sua aparência peculiar. Eles são frequentemente vistos como seres benevolentes, que ajudam quem respeita a natureza. A sua presença é tranquilizadora, sugerindo que a terra está sendo cuidada.'
+        },
+        culture: {
+          movies: [
+            { title: 'Gnomeu e Julieta (2011)', synopsis: 'Um filme de animação que imagina a história de Romeu e Julieta com gnomos de jardim.', review: 'Uma abordagem divertida e moderna da figura do gnomo.' },
+            { title: 'David, o Gnomo (Série Animada)', synopsis: 'Uma série animada espanhola que retrata a vida de um gnomo médico e sua família.', review: 'Popularizou a imagem do gnomo como um ser gentil, sábio e protetor da floresta.' },
+            { title: 'O Gnomo Malvado (2017)', synopsis: 'Um filme de terror onde gnomos de jardim se tornam assassinos.', review: 'Subverte a imagem tradicional do gnomo, explorando o lado mais sinistro do folclore.' }
+          ],
+          books: [
+            'Gnomos — Wil Huygen e Rien Poortvliet',
+            'O Mágico de Oz — L. Frank Baum',
+            'As Crônicas de Nárnia: A Cadeira de Prata'
+          ],
+          music: [
+            'Gnome — Pink Floyd',
+            'Garden Gnomes — Elton John',
+            'I\'m a Gnome — The Dudes'
+          ]
+        },
+        quiz: [
+          { question: 'Em qual área os gnomos são mais frequentemente associados?', answers: ['O mar', 'O céu', 'A terra e jardins'], correct: 2, feedback: 'Correto! Gnomos são elementais da terra, ligados a jardins e minerais.' },
+          { question: 'Qual a principal diferença entre gnomos e anões na maioria das histórias?', answers: ['Gnomos são mais altos', 'Gnomos vivem em florestas, anões em montanhas', 'Gnomos são mais fortes'], correct: 1, feedback: 'Correto! Gnomos se associam mais a florestas e jardins, enquanto anões a montanhas.' },
+          { question: 'Quem cunhou o termo "gnomo" no século XVI?', answers: ['Os Irmãos Grimm', 'Paracelsus', 'William Shakespeare'], correct: 1, feedback: 'Correto! O alquimista Paracelsus é o responsável pelo termo.' },
+          { question: 'Em que tipo de artefato um gnomo é conhecido por ser o guardião?', answers: ['Espadas mágicas', 'Pedras preciosas', 'Anéis de ouro'], correct: 1, feedback: 'Correto! Gnomos são os guardiões dos tesouros da terra.' },
+          { question: 'O que o gnomo simboliza psicologicamente?', answers: ['A força física', 'A conexão com a natureza e a humildade', 'A loucura'], correct: 1, feedback: 'Correto! Gnomos simbolizam a sabedoria da natureza e a virtude da humildade.' }
+        ]
+      },
+      dwarf: {
+        color: '#A0522D',
+        title: 'Anões: Mestres da Pedra e do Metal',
+        sound: 'https://actions.google.com/sounds/v1/foley/stone_scrape_hard.ogg',
+        history: {
+          origin: 'Os anões têm suas raízes na mitologia germânica e nórdica. No folclore escandinavo, eles eram seres subterrâneos, mestres ferreiros e ourives, responsáveis pela criação de muitos dos tesouros dos deuses, como o martelo de Thor.',
+          description: 'São seres pequenos, robustos e com longas barbas, conhecidos por sua força e teimosia. Habitam em montanhas, onde constroem grandes reinos e forjam armas e armaduras de qualidade lendária.',
+          legends: 'Na mitologia nórdica, os anões Brokkr e Sindri forjaram o martelo Mjölnir e o anel Draupnir para os deuses. Na literatura, a obra de J.R.R. Tolkien popularizou a figura dos anões de fantasia, com personagens como Gimli e Thorin Escudo de Carvalho.'
+        },
+        psychology: {
+          vision: 'O anão simboliza a força de vontade, a resiliência e a disciplina. Sua ligação com a pedra e o metal representa a capacidade de moldar a realidade e construir algo duradouro com trabalho árduo. O anão nos lembra da importância da comunidade e do respeito pelas tradições.',
+          emotion: 'A figura do anão evoca um misto de respeito por sua habilidade e admiração por sua resistência. Sua natureza teimosa e sua lealdade inabalável geram um senso de confiabilidade. Para o leitor, eles são heróis de um tipo diferente, que vencem com trabalho e engenhosidade.'
+        },
+        culture: {
+          movies: [
+            { title: 'O Hobbit (Trilogia)', synopsis: 'A jornada de treze anões para recuperar o seu lar e tesouro do dragão Smaug.', review: 'Retrata os anões como uma raça orgulhosa e com uma rica cultura própria.' },
+            { title: 'O Senhor dos Anéis (Trilogia)', synopsis: 'Gimli, o anão, é um dos membros da Sociedade do Anel e um guerreiro leal e corajoso.', review: 'Uma representação clássica do anão como um guerreiro e um amigo leal.' },
+            { title: 'Branca de Neve e os Sete Anões (1937)', synopsis: 'O primeiro longa animado da Disney, que popularizou os anões como mineradores e seres de bom coração.', review: 'Uma abordagem mais infantil e carismática da figura do anão.' }
+          ],
+          books: [
+            'O Hobbit — J.R.R. Tolkien',
+            'O Senhor dos Anéis — J.R.R. Tolkien',
+            'Branca de Neve e os Sete Anões — Irmãos Grimm'
+          ],
+          music: [
+            'Misty Mountains Cold — O Hobbit',
+            'Dwarf Song — The Hobbit',
+            'The Halls of Stone — Rhapsody of Fire'
+          ]
+        },
+        quiz: [
+          { question: 'Em que tipo de ambiente os anões costumam viver?', answers: ['Floresta', 'Montanhas e cavernas', 'Planícies'], correct: 1, feedback: 'Correto! Anões são conhecidos por construir reinos em montanhas.' },
+          { question: 'Qual é a principal habilidade dos anões?', answers: ['Magia', 'Artesanato em metal e pedra', 'Pesca'], correct: 1, feedback: 'Correto! A metalurgia e a joalheria são as habilidades mais famosas dos anões.' },
+          { question: 'Qual deus nórdico teve seu martelo forjado por anões?', answers: ['Odin', 'Loki', 'Thor'], correct: 2, feedback: 'Correto! O martelo Mjölnir de Thor foi forjado por anões.' },
+          { question: 'Qual anão famoso é um dos protagonistas da trilogia "O Hobbit"?', answers: ['Gimli', 'Dain', 'Thorin'], correct: 2, feedback: 'Correto! Thorin Escudo de Carvalho é o líder dos anões na jornada.' },
+          { question: 'Qual filme popularizou a imagem dos anões como mineradores de bom coração?', answers: ['Branca de Neve', 'O Hobbit', 'O Senhor dos Anéis'], correct: 0, feedback: 'Correto! "Branca de Neve e os Sete Anões" é o clássico que estabeleceu essa imagem.' }
+        ]
+      },
+      troll: {
+        color: '#556B2F',
+        title: 'Trolls: Brutos da Floresta e da Pedra',
+        sound: 'https://actions.google.com/sounds/v1/foley/giant_steps.ogg',
+        history: {
+          origin: 'Os trolls têm suas raízes na mitologia nórdica e no folclore escandinavo. Eram vistos como gigantes que habitavam florestas, montanhas e cavernas. Sua natureza variava de seres grandes e tolos a criaturas astutas e perigosas.',
+          description: 'Grandes humanoides, geralmente com pouca inteligência, mas com grande força. Eles são frequentemente retratados como tendo pele de pedra, narizes grandes e uma aversão à luz solar, que pode transformá-los em pedra.',
+          legends: 'A lenda de "Os Três Cabritos Travessos" é um dos contos mais famosos com um troll que vive debaixo de uma ponte. Na mitologia, os trolls eram seres da natureza que se opunham aos humanos. Na literatura de fantasia moderna, eles são uma presença comum como vilões ou guardiões.'
+        },
+        psychology: {
+          vision: 'O troll simboliza a força bruta e a natureza selvagem, que não se submete à civilização. A sua transformação em pedra pela luz solar representa a incompatibilidade entre a natureza selvagem e a ordem do mundo. Eles nos lembram do perigo das forças que não podemos controlar.',
+          emotion: 'A figura do troll evoca medo, mas também humor, especialmente quando retratados como tolos. O medo é derivado de sua natureza destrutiva e força. O humor e a empatia surgem quando são retratados como seres ingênuos e confusos que lutam para se adaptar ao mundo.'
+        },
+        culture: {
+          movies: [
+            { title: 'Frozen (2013)', synopsis: 'Os trolls aparecem como seres sábios e místicos, ajudando os protagonistas.', review: 'Uma visão totalmente nova do troll, como um ser mágico e benevolente.' },
+            { title: 'Harry Potter e a Pedra Filosofal (2001)', synopsis: 'Um troll de montanha invade a escola de Hogwarts, sendo um vilão cômico.', review: 'Mostra o troll como um ser estúpido e perigoso, mas fácil de enganar.' },
+            { title: 'O Hobbit: Uma Jornada Inesperada (2012)', synopsis: 'Três trolls gigantes atacam o grupo de anões e são transformados em pedra pelo sol.', review: 'Retrata os trolls de forma clássica, grandes e tolos, com fraqueza à luz solar.' }
+          ],
+          books: [
+            'Os Três Cabritos Travessos — Conto popular nórdico',
+            'O Hobbit — J.R.R. Tolkien',
+            'Troll Hunters — J.K. Rowling'
+          ],
+          music: [
+            'Trollhunters Theme',
+            'Trollslayer — HammerFall',
+            'Bridge Troll — The Dead South'
+          ]
+        },
+        quiz: [
+          { question: 'Qual é uma das fraquezas mais conhecidas de um troll?', answers: ['Água', 'Luz solar', 'Alho'], correct: 1, feedback: 'Correto! A luz solar pode transformar trolls em pedra.' },
+          { question: 'Em qual conto de fadas um troll vive debaixo de uma ponte?', answers: ['A Bela Adormecida', 'Os Três Cabritos Travessos', 'O Patinho Feio'], correct: 1, feedback: 'Correto! Os Três Cabritos Travessos é um conto famoso sobre um troll de ponte.' },
+          { question: 'Em que mitologia os trolls são frequentemente associados a gigantes?', answers: ['Grega', 'Egípcia', 'Nórdica'], correct: 2, feedback: 'Correto! A mitologia nórdica é a fonte original dos trolls.' },
+          { question: 'Qual filme da Disney apresenta trolls como seres mágicos e benevolentes?', answers: ['Frozen', 'Enrolados', 'A Bela e a Fera'], correct: 0, feedback: 'Correto! "Frozen" mostra os trolls de uma forma inusitada e positiva.' },
+          { question: 'O que a transformação de um troll em pedra simboliza?', answers: ['Sua brutalidade', 'Sua aversão à civilização', 'Sua conexão com a natureza'], correct: 1, feedback: 'Correto! A transformação em pedra simboliza a incompatibilidade com o mundo civilizado e a ordem.' }
+        ]
+      }
+    };
+
+    function selectCreature(creatureKey) {
+      safePlay(clickSound);
+      const data = creatureData[creatureKey];
+      if (!data) return; // Evita erros se a chave não existir
+      
+      const sectionIdPrefix = creatureKey;
+      let htmlContent = `
+        <section class="section active" style="border-left: 5px solid ${data.color};">
+          <div class="creature-intro">
+            <h2>${data.title}</h2>
+          </div>
+          
+          <div class="sub-menu">
+            <button onclick="showSubSection('history-${sectionIdPrefix}')">Contexto Histórico</button>
+            <button onclick="showSubSection('psychology-${sectionIdPrefix}')">Visão Emocional & Psicológica</button>
+            <button onclick="showSubSection('culture-${sectionIdPrefix}')">Cultura Associada</button>
+            <button onclick="showSubSection('quiz-${sectionIdPrefix}')">Quiz</button>
+          </div>
+
+          <div id="history-${sectionIdPrefix}" class="sub-section active">
+            <h3>Origem e Lendas</h3>
+            <p>${data.history.origin}</p>
+            <p><strong>Descrição:</strong> ${data.history.description}</p>
+            <p><strong>Lendas:</strong> ${data.history.legends}</p>
+          </div>
+
+          <div id="psychology-${sectionIdPrefix}" class="sub-section">
+            <h3>Visão Emocional e Psicológica</h3>
+            <p>${data.psychology.vision}</p>
+            <p>${data.psychology.emotion}</p>
+          </div>
+
+          <div id="culture-${sectionIdPrefix}" class="sub-section">
+            <h3>Cultura Associada</h3>
+            <h4>Filmes & Séries</h4>
+            <ul>
+              ${data.culture.movies.map(m => `
+                <li>
+                  <strong>${m.title}</strong>
+                  <p><strong>Sinopse:</strong> ${m.synopsis}</p>
+                  <p><strong>Resenha:</strong> ${m.review}</p>
+                </li>
+              `).join('')}
+            </ul>
+            <h4>Livros</h4>
+            <ul>
+              ${data.culture.books.map(b => `<li>${b}</li>`).join('')}
+            </ul>
+            <h4>Música</h4>
+            <ul>
+              ${data.culture.music.map(m => `<li>${m}</li>`).join('')}
+            </ul>
+          </div>
+
+          <div id="quiz-${sectionIdPrefix}" class="sub-section quiz">
+            <h3>Quiz Interativo</h3>
+            ${data.quiz.map((q, index) => `
+              <div class="quiz-question">
+                <p><strong>${index + 1}.</strong> ${q.question}</p>
+                ${q.answers.map((a, aIndex) => `
+                  <button onclick="checkAnswer(${aIndex}, ${q.correct}, '${sectionIdPrefix}', ${index})">${a}</button>
+                `).join('')}
+                <div class="quiz-result" id="quiz-result-${sectionIdPrefix}-${index}" aria-live="polite"></div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `;
+
+      contentArea.innerHTML = htmlContent;
+      // Som da criatura (com fallback silencioso caso a URL não carregue)
+      creatureSound.src = data.sound || '';
+      safePlay(creatureSound);
+    }
+
+    function showSubSection(id) {
+      safePlay(clickSound);
+      // Limita a operação às seções renderizadas atualmente
+      contentArea.querySelectorAll('.sub-section').forEach(sec => sec.classList.remove('active'));
+      const target = document.getElementById(id);
+      if (target) {
+        target.classList.add('active');
+      }
+    }
+
+    function checkAnswer(answerIndex, correctAnswer, creatureKey, questionIndex) {
+      safePlay(clickSound);
+      const resultDiv = document.getElementById(`quiz-result-${creatureKey}-${questionIndex}`);
+      if (!resultDiv) return;
+      if (answerIndex === correctAnswer) {
+        resultDiv.textContent = 'Correto!';
+        resultDiv.style.backgroundColor = '#2e8b57';
+      } else {
+        resultDiv.textContent = 'Errado. Tente novamente.';
+        resultDiv.style.backgroundColor = '#8b0000';
+      }
+      resultDiv.style.display = 'block';
+    }
+  </script>
+</body>
+</html>
